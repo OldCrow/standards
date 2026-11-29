@@ -246,3 +246,16 @@ than through `ctest` or another runner. A PowerShell helper that sets
 and reads the state is in libstats
 `docs/bench-evidence/2026-10-05-zen4-msvc-vs-clangcl/nothrottle.ps1`.
 Correctness runs need none of this.
+
+**Modern Standby.** On a machine whose only sleep state is S0 Low Power
+Idle (`powercfg /a`), the display turning off, which follows a lock,
+enters Modern Standby; its disconnected phase suspends processes, opted
+out or not (libstats, 2026-11-28: a run suspended for 48 minutes between
+rounds). Hold the display on for the run's lifetime:
+`SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED |
+ES_DISPLAY_REQUIRED)` from the launching script, the counterpart of
+macOS `caffeinate -d -i` (per thread, no setting changes; the screen
+still locks). Then check the System log for Kernel-Power 506/507
+(standby entry/exit) between the run's start and end; a run with one is
+not a record. libstats `scripts/windows_quiet_run.ps1` has the opt-out,
+the hold and the check.
