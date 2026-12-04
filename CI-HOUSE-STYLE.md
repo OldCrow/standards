@@ -237,6 +237,9 @@ Adopted fleet-wide 2026-11-11. Every repo has a `.pre-commit-config.yaml`.
     formatter owns include order; the hook was deleted.
   - *No rule the repo does not follow.* Its copyright-header hook warned
     on 756 files, and no C++ file carried a header. Deleted.
+  - *Gaps first.* Make a check that cannot fail enforce before deleting
+    a duplicate; a faithful port of a broken check is not done until the
+    report says what is broken.
 - **Base hooks in every repo** (`pre-commit/pre-commit-hooks`):
   `trailing-whitespace`, `end-of-file-fixer`, `mixed-line-ending
   --fix=lf`, `check-yaml`, `check-json`, `check-merge-conflict`,
@@ -265,6 +268,9 @@ Adopted fleet-wide 2026-11-11. Every repo has a `.pre-commit-config.yaml`.
 
 Adopting a source formatter is a separate decision per repo:
 
+- **Read the repo's `PLAN.md` and `AGENTS.md` for an earlier formatter
+  decision first.** ewcalc went through two clang-format PRs although its
+  `PLAN.md` had already rejected `dotnet format` for the same reason.
 - **Tune the style to the code, measure, then decide.** corvus tried
   both sibling styles (about 15,900 changed lines each) before a config
   matching its own code brought that to about 1,800.
@@ -383,6 +389,12 @@ The contract settled at pylibhmm v0.10.0 and pylibstats v0.5.0
   set. GCC reports every diagnostic in a TU but stops the build at the
   first failing TU, so strict-warning fixes arrive one wave per CI round;
   budget for that, or reproduce locally with bare
-  `g++-NN -fsyntax-only` over the flag list from `flags.make`.
+  `g++-NN -fsyntax-only` over the flag list from `flags.make`. On
+  Windows, run the mingw `g++ -fsyntax-only` over every changed TU before
+  pushing: MSVC and AppleClang supply transitive includes (`<cstring>`
+  for `std::memcpy`) that libstdc++ does not, and that miss failed all
+  four Linux legs of libhmm v4.4.1 at once.
+- `gh pr checks` reports a job that hit `timeout-minutes` as `cancel`,
+  not `fail`.
 - Enabling a strict configuration that has never run to completion is a
   code change, not a CI change. Expect it to fail the first time.

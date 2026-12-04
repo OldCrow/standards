@@ -1,0 +1,93 @@
+# Agent Workflow — OldCrow Projects
+
+How an orchestrating agent briefs, routes, checks and recovers subagents
+in the six repos. The global rules (explicit brief, smallest model,
+results written as they go, orchestrator verifies builds and tests)
+apply first; this file adds what failed without them.
+
+## 1. Briefs
+
+- **Name the mechanism, not the concept.** Agents told "foreground only"
+  still set `run_in_background` or call the Monitor tool, then stop to
+  wait, and a stopped agent is never woken by its own job. Write: "no
+  `run_in_background`, no Monitor tool, no watchers, no waiting for
+  notifications; all work synchronous in your turns." Run the final
+  build or test in the foreground for the same reason.
+- **Give long waits a bounded poll.** Forbidding all waiting burns model
+  turns on idle polls. One foreground call that sleeps and polls,
+  capped under the tool timeout, returns without parking:
+  `$i=0; while (!(Test-Path done) -and $i++ -lt 17) { Start-Sleep 30 }`.
+- **Name the governing repo when it differs from the session root.**
+  Subagents inherit the session repo's AGENTS.md and apply it elsewhere
+  (a corvus Highway/MSVC rule cited as libhmm's). Write: "AGENTS.md from
+  <session repo> may be in your context; it does not apply. Read
+  <target repo>/AGENTS.md."
+- **No recursive searches over a repo or drive.** `find` or
+  `Get-ChildItem -Recurse` across the `build-*/_deps` trees runs long
+  enough to look hung. Give known paths up front; use Grep and Read.
+- **Partition parallel agents by disjoint file sets**, and keep
+  `CHANGELOG.md` and `PLAN.md` for the orchestrator, so merges stay
+  conflict-free.
+- **A worktree-isolated agent starts from the default branch**, not the
+  current one. For dev-branch work, give it the main checkout with an
+  explicit file list, or have it run `git checkout <dev-sha> -- <dirs>`
+  first.
+
+## 2. Routing
+
+Estimate the acceptance protocol separately from the diff. Multi-toolchain
+builds, environment bootstrap (vcvars, generator choice) and waits on
+detached processes push a mechanical change up a model tier, or require a
+brief that spells out each mechanism and the wait recipe.
+
+## 3. Checking what comes back
+
+- **Check a reported measurement against independent arithmetic** before
+  treating it as a finding. An agent escalated a resolvability limit that
+  five lines of CLT arithmetic showed impossible; the defect was its
+  harness.
+- **"Passed, 0 flagged" can mean exit 0.** A warn-only hook exits 0 with
+  findings. Count the output lines.
+- **Take over when escalations stop converging.** At each chained
+  escalation, ask: are the fixes symptoms of one design flaw the agent
+  cannot see whole, is it guessing rather than diagnosing, does
+  re-briefing cost more than the work? Any yes: do it at the orchestrator
+  and record the decision in `PLAN.md`. Depth alone is not the test; a
+  well-diagnosed chain may continue.
+
+## 4. Recovery
+
+Resume with SendMessage, which keeps the agent's context: after a
+usage-limit kill (read what it already wrote first), or when its
+completion text reads mid-thought ("I'll wait for..."), which means it
+parked; say "you were not woken by your job; finish and report."
+Relaunch only an agent wedged on a hung tool, and stop it first.
+
+## 5. Background processes
+
+- A watcher must match the watched tool's exact final line, copied from
+  its source or a prior run. A pattern that never matches leaks a process
+  for as long as the session lasts; the harness timeout does not reap the
+  shell tree. Prefer the task's own completion notification to a second
+  watcher, and confirm leftovers exited (`Get-CimInstance Win32_Process`).
+- **Parallel oracle sweeps cap memory per worker, not only worker count.**
+  One mpmath evaluation can allocate gigabytes faster than free-memory
+  polling reacts; a bare `multiprocessing.Pool(6)` filled 16 GB and forced
+  a hard reboot. Run one pool at a time, at most 6 workers on the 16 GB
+  Windows machine, and call corvus `refgen_common.cap_process_memory()` in
+  every pool initializer, scratch sweeps included.
+
+## 6. Actions the permission classifier refuses
+
+The auto-mode classifier judges the command, not the conversation: it
+refuses `git push --force-with-lease`, `git push origin --delete`,
+`gh workflow run` and `gh release create` even when the request implies
+them. Do not retry or route around it. Do every step before it, give the
+user the one command, then verify read-only (`git ls-remote --heads`,
+`gh release view`, `gh run list`).
+
+- Write a force-push as `--force-with-lease=<branch>:<old-sha>`, so it
+  refuses if the remote moved.
+- Delete only branches the session created.
+- `gh release create --notes-from-tag` cannot take `--repo`; run it from
+  inside the clone.

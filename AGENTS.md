@@ -25,7 +25,7 @@ grep -rn "OldCrow/standards" ~/Development/{libhmm,pylibhmm,libstats,pylibstats,
 ## Architecture
 
 - `*-HOUSE-STYLE.md`, `DOC-CONVENTIONS.md`, `WINDOWS-TOOLCHAIN.md`,
-  `SESSION-START.md` — the standards themselves. Current, binding, edited
+  `SESSION-START.md`, `AGENT-WORKFLOW.md` — the standards themselves. Current, binding, edited
   in place.
 - `records/` — cross-repo efforts. Completed ones are historical; edit
   only to correct the record or to retire an item from a ledger it

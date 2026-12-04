@@ -306,4 +306,47 @@ macOS `caffeinate -d -i` (per thread, no setting changes; the screen
 still locks). Then check the System log for Kernel-Power 506/507
 (standby entry/exit) between the run's start and end; a run with one is
 not a record. libstats `scripts/windows_quiet_run.ps1` has the opt-out,
-the hold and the check.
+the hold and the check; it is on the `dev/v3.0.0-corvus-adoption` branch
+(commit `5a99465`), not yet on `main`.
+
+## 7. Shell and text traps
+
+Each of these corrupts text silently: the command succeeds and the damage
+shows one step later.
+
+- **Edit and patch scripts go in a file, never a heredoc.** The Bash tool
+  collapses backslash sequences even in a quoted `<<'EOF'`: `"\\n"`
+  anchors stop matching, and a doubled `\\` in a Windows path becomes an
+  invalid escape. Write the script with the Write tool and run it. Write
+  Windows paths from PowerShell, and check them with `od -c`; the display
+  collapses backslashes too.
+- **Python stdout is cp1252.** `python ... > file` dies at the first `√`
+  or `—`, and the next step runs on the empty file (`gh release create
+  --notes-file` published empty notes). Open the output file in the
+  script with `encoding='utf-8'`.
+- **`[IO.File]` resolves relative paths against the process directory**,
+  not PowerShell's location: an edit meant for ewcalc rewrote the
+  same-named libstats file. Pass absolute paths, and run `git diff --stat`
+  in every repo the session touched.
+- **An idempotency guard must not fire on its own output.** "Skip if
+  `new` is present" re-applies when `new` starts with `old`; a suffix was
+  appended three times. Guard with `old not in s and new in s`, and anchor
+  on the following line instead of a prefix of the replacement.
+- **Commit messages go through a file.** A here-string piped to
+  `git commit -F -` is read as a pathspec; the commit does not happen and
+  a chained push or CI dispatch runs on the old tree. Write the message to
+  the scratchpad, run `git commit -F <path>`, and push in a separate call.
+- **Long inline PowerShell breaks; a `.ps1` file does not.** Nested
+  `$( )` with quotes inside a double-quoted string fails to parse;
+  `gh --jq` with `\"` reaches jq with the backslash (pipe `--json` to
+  `ConvertFrom-Json` instead); `Invoke-Expression` on a built git command
+  dropped its `-F <file>`.
+- **A restored source keeps its old mtime.** `Copy-Item` (and `cp -p`)
+  back after an A/B swap leaves the file older than the last build's
+  objects, so ninja skips it and the tree keeps the other side. Set
+  `(Get-Item f).LastWriteTime = Get-Date` before building, and hash-compare
+  the A and B executables before timing: an A/B that reads exactly 1.00×
+  everywhere compared a binary with itself.
+- **Run mingw-built binaries from PowerShell.** From Git Bash they
+  segfault in `libstdc++-6.dll`, because Git for Windows' runtime comes
+  first on `PATH`.
