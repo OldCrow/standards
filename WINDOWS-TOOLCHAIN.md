@@ -75,6 +75,45 @@ directories. Prefer `vswhere` over hard-coding any of them.
     therefore not take effect at all — `SPI_SETFOREGROUNDLOCKTIMEOUT` with
     `SPIF_UPDATEINIFILE | SPIF_SENDCHANGE` is the route that changes both, and
     even then it may not survive the next logon.
+- **Triage a signing or SSH failure by its symptom before restarting
+  anything.** Signing and SSH both go through the native gpg-agent
+  (`C:\Program Files\GnuPG\bin`, home `%APPDATA%\gnupg`), which owns
+  `\\.\pipe\openssh-ssh-agent`; the Windows `ssh-agent` service stays
+  disabled so it cannot contend for the pipe. Five causes were recorded
+  between 2026-08-01 and 2026-11-11, in five separate notes that had begun to
+  contradict each other; the wrong remedy costs a PIN cache or an hour.
+
+  | Symptom | Cause | Action |
+  |---|---|---|
+  | `Load key "...yubikey_ed25519.pub": invalid format`, then `Permission denied (publickey)` | The native agent is not running; it is not launched at login | Kill the MSYS agent, then launch the native one (commands below) |
+  | `agent refused operation` right after `Server accepts key`; or the first commit after an idle spell fails `signing failed: Timeout` | A PIN prompt or a touch went unanswered | Retry a few seconds later; it usually succeeds. Three failures in a row: stop, the user must answer the prompt |
+  | A commit sits for minutes, then `signing failed: Timeout` | The pinentry is open without focus (above) | The user clicks it in the taskbar; retry |
+  | Immediate `Timeout` with no prompt, a retry does not clear it, SSH refuses in the same breath | The agent or scdaemon is wedged | `gpgconf --kill gpg-agent scdaemon`, `gpgconf --launch gpg-agent`, then a `gpg --clearsign` probe before the real commit. Expect a PIN prompt afterwards |
+  | `server 'gpg-agent' is older than us` beside the timeout | An update replaced the clients but not the running daemons | `gpgconf --kill all`, relaunch. If it survives that, look for `*.exe.tmp` in the GnuPG `bin` directory and reinstall Gpg4win from an elevated shell |
+
+  - Launch order after a cold start, from PowerShell:
+    `& "C:\Program Files\Git\usr\bin\gpgconf.exe" --kill all`,
+    `& "C:\Program Files\GnuPG\bin\gpgconf.exe" --kill all`,
+    `& "C:\Program Files\GnuPG\bin\gpgconf.exe" --launch gpg-agent`. Verify
+    with `C:\Windows\System32\OpenSSH\ssh-add.exe -l`, which lists the card.
+  - **Run none of this from Git Bash.** Bare `gpg`, `gpgconf` and `ssh-add`
+    there are the MSYS builds: they report success against a different
+    agent, and that agent's scdaemon takes the card away from the native
+    one. `ssh-add -l` from Git Bash fails whatever the real state.
+  - The signing key and the authentication key hold separate PIN state: a
+    push that works says nothing about whether a commit will sign.
+  - A timeout poisons the rest of the same command line, so a chained push
+    fails with a generic `Permission denied`. Keep commit and push in
+    separate commands, and test the exit code: the last line of a failed
+    fetch reads "and the repository exists."
+  - To compare a clone with its remote without the key:
+    `gh api repos/OldCrow/<repo>/commits/main --jq .sha` against
+    `git rev-parse HEAD`. `gh` uses its own HTTPS token.
+  - Tags are signed, so `git tag <name>` without `-m` fails "no tag
+    message"; use `git tag -s <name> <ref> -m "..."`.
+  - `GnuPG.Gpg4win` and `GnuPG.GnuPG` both install into
+    `C:\Program Files\GnuPG`; an upgrade of either splits client and daemon
+    versions. `GnuPG.GnuPG` is pinned (`winget pin add`) for that reason.
 
 ## 2. Per-session toolchain activation
 

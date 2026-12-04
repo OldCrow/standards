@@ -8,8 +8,8 @@ special-function engine, so that one copy serves every consumer.
 Status: **adopted [user, 2026-10-04]**, from libstats v2.5.0 (the von
 Mises rewrite, below). First applications: OldCrow/corvus#44 (the von
 Mises quadrature machinery; fixed-cost incomplete gamma/beta as a
-research question) and OldCrow/corvus#45 (span `expm1`, `log1pmx`). Not
-yet named in any repo's `AGENTS.md`.
+research question) and OldCrow/corvus#45 (span `expm1`, `log1pmx`). Named
+in the reading maps of corvus, libstats and libhmm since 2026-12-04.
 
 ## Why this exists
 
