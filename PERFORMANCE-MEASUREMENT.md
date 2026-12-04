@@ -4,12 +4,11 @@ How to measure the speed of a library function so that the number
 describes what a consumer gets, and two rules for hot-path code that the
 same incidents produced.
 
-Status: **proposed [2026-11-26], not adopted.** From corvus v1.2.1
-(OldCrow/corvus#117, open). corvus meets every rule below on that branch.
+Status: **adopted for corvus [2026-12-04].** From corvus v1.2.1
+(OldCrow/corvus#117, merged 2026-11-27), which meets every rule below.
 No other repo has been audited against it, so by this repo's own rule
-("no rule without a follower") it binds nobody until the user adopts it
-and each repo records where it stands. Not yet named in any repo's
-`AGENTS.md`.
+("no rule without a follower") it binds only corvus; libstats carries the
+audit as an open item in its `PLAN.md`.
 
 It adds to each repo's own rules for a quiet machine and a Release build;
 it replaces none of them.

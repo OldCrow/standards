@@ -18,7 +18,7 @@ undocumented deviation is a defect.
 | [AGENT-WORKFLOW.md](AGENT-WORKFLOW.md) | Orchestrating subagents: briefs that name mechanisms, routing by acceptance protocol, checking reported results, recovery, background processes and sweep memory caps, commands the permission classifier refuses |
 | [SESSION-START.md](SESSION-START.md) | The architecture check every session opens with, why a carried-over build path invalidates a validation leg, and enabling the commit hooks in a clone |
 | [NUMERICAL-KERNEL-PROMOTION.md](NUMERICAL-KERNEL-PROMOTION.md) | When a consumer finds a better numerical method: fix it locally, write it to be moved, file it with corvus, corvus decides by its doctrine, one copy afterwards |
-| [PERFORMANCE-MEASUREMENT.md](PERFORMANCE-MEASUREMENT.md) | **Proposed, not adopted.** Measuring a library function so the number is what a consumer gets: the shipped artefact, two build trees, the caller's shape, cold and warm; and two hot-path rules (no small aggregates by value behind a wrapper, rare-path constants behind a branch) |
+| [PERFORMANCE-MEASUREMENT.md](PERFORMANCE-MEASUREMENT.md) | **Binds corvus; libstats audit open.** Measuring a library function so the number is what a consumer gets: the shipped artefact, two build trees, the caller's shape, cold and warm; and two hot-path rules (no small aggregates by value behind a wrapper, rare-path constants behind a branch) |
 
 ## Records
 
