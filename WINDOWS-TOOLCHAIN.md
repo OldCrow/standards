@@ -247,6 +247,15 @@ and reads the state is in libstats
 `docs/bench-evidence/2026-10-05-zen4-msvc-vs-clangcl/nothrottle.ps1`.
 Correctness runs need none of this.
 
+**Hand-off.** A run on a locked machine is a run with the user away, and
+every commit, tag, fetch and push needs the YubiKey (§1). Finish those
+before asking the user to lock the screen, and run none until they are
+back: an attempt can only time out, and each timeout counts against the
+card (2026-12-04: agents committed at the end of quiet runs they had asked
+the user to leave). Leave results in the working tree and report what is
+waiting. A Claude Code hook refuses these commands while the screen is
+locked, but only the rule covers an unlocked, unattended machine.
+
 **Modern Standby.** On a machine whose only sleep state is S0 Low Power
 Idle (`powercfg /a`), the display turning off, which follows a lock,
 enters Modern Standby; its disconnected phase suspends processes, opted
