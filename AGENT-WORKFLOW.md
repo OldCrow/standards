@@ -117,6 +117,11 @@ them. Do not retry or route around it. Do every step before it, give the
 user the one command, then verify read-only (`git ls-remote --heads`,
 `gh release view`, `gh run list`).
 
+- `gh pr merge` belongs on that list: on the Kaby Lake Mac it was refused
+  every time (2026-08-22/23), in narrower forms too, and so was writing a
+  script that contained it. Where a repo's AGENTS.md says to merge with
+  `gh pr merge`, read the PR's CI run, then give the user that command
+  with the full head SHA filled in.
 - Write a force-push as `--force-with-lease=<branch>:<old-sha>`, so it
   refuses if the remote moved.
 - Delete only branches the session created.
