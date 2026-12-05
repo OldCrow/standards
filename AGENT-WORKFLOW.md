@@ -13,6 +13,13 @@ apply first; this file adds what failed without them.
   `run_in_background`, no Monitor tool, no watchers, no waiting for
   notifications; all work synchronous in your turns." Run the final
   build or test in the foreground for the same reason.
+- **Give every long command an explicit timeout.** The harness moves a
+  foreground Bash call to the background when it passes the 120 s
+  default, and the agent then parks on it exactly as if it had set
+  `run_in_background` (a 7-minute `ninja` build, 2026-09-17). Write:
+  "pass `timeout` (up to 600000 ms) on every build or long run, or split
+  the work so no command nears 120 s; check a result with a fresh
+  foreground command."
 - **Give long waits a bounded poll.** Forbidding all waiting burns model
   turns on idle polls. One foreground call that sleeps and polls,
   capped under the tool timeout, returns without parking:
@@ -79,6 +86,10 @@ Relaunch only an agent wedged on a hung tool, and stop it first.
   for as long as the session lasts; the harness timeout does not reap the
   shell tree. Prefer the task's own completion notification to a second
   watcher, and confirm leftovers exited (`Get-CimInstance Win32_Process`).
+- **A background shell starts in a reset working directory, not the
+  repo.** Begin every watcher command with `cd <repo> &&`: without it,
+  `git` and `gh` fail silently, which broke the orchestrator's own CI
+  watchers three times in one corvus session (2026-07-27/28).
 - **On macOS, a run expected to pass about 1.5 h goes detached in its
   own session**, outside the sandbox, logging to a file. The Bash tool's
   `run_in_background` stopped a libstats overnight chain at 2 h
