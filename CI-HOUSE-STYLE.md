@@ -379,6 +379,16 @@ The contract settled at pylibhmm v0.10.0 and pylibstats v0.5.0
   without a workflow step. A scikit-build-core release that breaks a job
   is excluded by `!=`, not capped by `<`: a cap also blocks the fixed
   release after it.
+- **Hold the release tag until the post-merge `main` run is green.** In
+  both repos a `v*` tag push runs `wheels.yml` and its publish job, so
+  the push is the PyPI release, and PyPI never lets a version be
+  uploaded twice. Create and verify the signed tag locally after the
+  merge; push it once every job of the `main` run has passed, even when
+  the PR's own run passed on the same tree; watch the wheel and publish
+  jobs; publish the GitHub release last. This is a decision, not the
+  lesson of a failure (owner, 2026-09-19: a few minutes of CI is cheap
+  against a publish that cannot be undone). One approval to publish
+  covers both repos in a session.
 
 ## 10. Verification discipline
 
