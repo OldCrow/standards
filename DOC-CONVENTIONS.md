@@ -113,3 +113,28 @@ e.g. `fix(ci): bound build parallelism to available memory`. Types in use:
 The body explains *why*, and names the evidence: the failing job, the
 measured number, the issue. A commit that changes behavior on the
 strength of a measurement should carry the measurement.
+
+## 7. Starting a new repo
+
+**Settle the conventions when the repo is scaffolded, not as each one
+comes up.** Much of what reads as house convention in libhmm and libstats
+(merge settings, naming, docs structure, build discipline) was learned
+there over years, one incident at a time. A new repo starts where the old
+ones ended. This is the owner's preference, stated 2026-07-21 during the
+corvus scaffold audits, and corvus is the repo built this way; it is not
+the lesson of one failure.
+
+At scaffold time, raise and decide:
+
+- naming conventions, and the public-header and API-surface policy;
+- the documents in §1, the docs structure and a cap on its growth;
+- the build: the [CMake](CMAKE-HOUSE-STYLE.md) standard, build types,
+  exported requirements, warnings;
+- repo settings (branch protection, merge method, security toggles) and
+  [CI](CI-HOUSE-STYLE.md).
+
+An item deferred at scaffold time goes into `PLAN.md` as `[OPEN]` with
+what unblocks it, so it is a near-term entry and not a someday one. When
+citing libhmm or libstats as precedent, cite the repo's current practice,
+and do not present it as an original design choice: it may be a late
+correction.
