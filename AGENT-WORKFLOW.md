@@ -70,6 +70,17 @@ Relaunch only an agent wedged on a hung tool, and stop it first.
   for as long as the session lasts; the harness timeout does not reap the
   shell tree. Prefer the task's own completion notification to a second
   watcher, and confirm leftovers exited (`Get-CimInstance Win32_Process`).
+- **On macOS, a run expected to pass about 1.5 h goes detached in its
+  own session**, outside the sandbox, logging to a file. The Bash tool's
+  `run_in_background` stopped a libstats overnight chain at 2 h
+  (2026-10-04). `nohup … & disown` outlives that cap but stays in the
+  Claude app's process group: when the app updated at 23:58 on
+  2026-10-08, its cleanup killed every child (exit 137) and the chain
+  lost its AVX, SSE2 and TSan legs. macOS has no `setsid` command, so:
+  `python3 -c 'import os,sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' <script> > <log> 2>&1 < /dev/null &`.
+  The script waits for its own prerequisites and for the repo's quiet
+  gate, and stamps a code hash at start and end. Read the log to check
+  progress; do not poll.
 - **Parallel oracle sweeps cap memory per worker, not only worker count.**
   One mpmath evaluation can allocate gigabytes faster than free-memory
   polling reacts; a bare `multiprocessing.Pool(6)` filled 16 GB and forced
