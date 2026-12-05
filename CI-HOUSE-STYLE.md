@@ -265,6 +265,18 @@ Adopted fleet-wide 2026-11-11. Every repo has a `.pre-commit-config.yaml`.
 - **No `actions/cache` for hook environments where zizmor objects.** Its
   `cache-poisoning` audit rejected the cache step in ewcalc's and
   libstats's `ci.yml`; those two jobs reinstall the hooks each run.
+- **A hook that rewrites a file fails the commit and leaves the old
+  content staged.** pre-commit stashes unstaged changes, runs, and
+  restores them; a fixer (whitespace, clang-format) exits non-zero with
+  its fix unstaged. In a sequence of commits the next `git add` and
+  commit then carry the first group's files as well (libstats,
+  2026-10-14: three failed rounds and one merged commit that had to be
+  split). Run the hooks on the files first
+  (`python -m pre_commit run --files …`), start each group from a clean
+  index (`git reset`, then `git add`), and read `git status --short`
+  before each commit: a `git add` that names one path already removed
+  stages nothing at all (libstats, 2026-07-21: 11 files missed their
+  commit).
 
 Adopting a source formatter is a separate decision per repo:
 

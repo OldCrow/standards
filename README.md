@@ -13,7 +13,7 @@ undocumented deviation is a defect.
 |---|---|
 | [CMAKE-HOUSE-STYLE.md](CMAKE-HOUSE-STYLE.md) | Target-first CMake: naming, scoping, generator expressions, build types, options, the install contract, dependencies, presets |
 | [CI-HOUSE-STYLE.md](CI-HOUSE-STYLE.md) | GitHub Actions: runner budget and runner labels, bounded parallelism, ISA hazards on hosted runners, action pinning, workflow linting, pre-commit hooks and when to adopt a formatter, what CI must exercise (weekly canary included), wheel builds |
-| [DOC-CONVENTIONS.md](DOC-CONVENTIONS.md) | What `AGENTS.md`, `PLAN.md`, and the other repo documents are each for, how they cross-reference, and what a new repo settles at the start |
+| [DOC-CONVENTIONS.md](DOC-CONVENTIONS.md) | What `AGENTS.md`, `PLAN.md`, and the other repo documents are each for, how they cross-reference, the layer diagram and branding families, and what a new repo settles at the start |
 | [WINDOWS-TOOLCHAIN.md](WINDOWS-TOOLCHAIN.md) | Windows build environment (MSVC and clang-cl): one-time setup, Smart App Control and Defender, per-session MSVC activation, generator selection, the multi-config stale-Debug hazard, clang-cl selection and porting, shell and text traps |
 | [AGENT-WORKFLOW.md](AGENT-WORKFLOW.md) | Orchestrating subagents: briefs that name mechanisms, routing by acceptance protocol, checking reported results, recovery, background processes and sweep memory caps, commands the permission classifier refuses |
 | [SESSION-START.md](SESSION-START.md) | The architecture check every session opens with, why a carried-over build path invalidates a validation leg, and enabling the commit hooks in a clone |

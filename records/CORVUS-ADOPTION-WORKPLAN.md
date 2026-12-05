@@ -424,6 +424,36 @@ spine and the libhmm track finish, and none has an order yet.
 | corvus | Conditional and watch items: #19, #20 (milestone v1.2.0) wait on libstats consumers; #28, #29 (unmilestoned) wait on upstream | Side task D covers the rest of v1.2.0 |
 | pylibhmm | Parity-ledger audit of pre-0.12.0 surfaces | Opportunistic; no issue filed |
 
+## Fleet hardware changes — PROPOSED [user, 2026-11-22; state 2026-12-05]
+
+Nothing here is in effect. The fleet tables, bench baselines and the
+compiler floor still name the machines in use; this section records what
+will change them, so a session on any machine plans against the same
+expectation.
+
+- **Kaby Lake replacement: decided, machine in transit.** A 2019 16-inch
+  MacBook Pro (Coffee Lake Refresh i9, 32 GB; AVX2+FMA, no AVX-512, the
+  same ISA tier) on macOS Tahoe will take over from the 2017 Kaby Lake on
+  Ventura. It has not arrived as of 2026-12-05. It runs MacPorts, not
+  Homebrew; the dotfiles side is done and recorded in the chezmoi repo's
+  `STATUS.md` ("Package manager per machine").
+- **Owed when it arrives** [OPEN]: rename "Kaby Lake" in
+  `SESSION-START.md`, this record, corvus `docs/ENVIRONMENT.md` and
+  libstats `AGENTS.md`, as the Tahoe → Golden Gate pass did (P4); set it up
+  with `chezmoi init`, not Migration Assistant; fresh build directories;
+  re-establish the bench rows, since Kaby Lake's (corvus
+  `docs/bench-evidence/2026-09-30-kaby-quiet/`) become historical.
+- **macOS compiler floor** [OPEN, user]: "Ventura / AppleClang 15+"
+  (libstats, the pylibstats ABI note) loses its only fleet verifier when
+  Kaby Lake retires, and CI's `macos-13` image is already gone. Decide the
+  stated floor then; what the `macos-15` CI images run is the candidate.
+- **A second Apple Silicon machine: an idea, not a plan** [ILLUSTRATIVE].
+  An M2-or-later Mac Mini on the desk would add the NEON_BF16 cell, and
+  the M1 would become a headless bench node (SSH and Screen Sharing,
+  gpg-agent forwarded from the desk machine). No purchase is decided.
+  If it happens, the first trial is whether corvus's ambient gate is
+  reachable on the M1 with no console session.
+
 ## Open decisions [user]
 
 - ~~**No-broadcast design point.**~~ DECIDED 2026-09-29: libstats fills

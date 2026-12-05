@@ -42,6 +42,26 @@ Process-level diagrams (class hierarchies, dispatch flows) are separate
 and optional; libstats keeps its own in `docs/UML/` under its own style
 guide.
 
+**Branding.** Each repo carries `docs/branding/` (a README, a philosophy
+note, SVG masters and their PNG exports) in one family, "corvid
+cartography" (2026-09-04): plates of one imaginary field guide. The rules
+a repo's own README does not state:
+
+- One corvid species and one mathematical figure per library, numbered in
+  series: corvus is the crow, `fig. 1`; libstats the magpie, `fig. 2`;
+  libhmm the raven, `fig. 3`. A new library takes a new species and the
+  next number; a sibling changes only species, figure and what the gold
+  marks.
+- A binding is a supplementary plate, never a new species: pylibstats is
+  `fig. 2a` and pylibhmm `fig. 3a`, the parent figure unchanged plus the
+  shared python mark.
+- An application sits outside the field guide: ewcalc is `plate i`, in
+  the house palette, with no bird and a roman-numeral series.
+- The SVGs are canonical, with text outlined to paths, and carry no
+  version number; stamp one for a release if wanted. The scripts that
+  generated them were not committed: extend the family from the committed
+  SVGs.
+
 ## 2. AGENTS.md
 
 Required sections: **Overview**, **Build/Test/Run Commands**,

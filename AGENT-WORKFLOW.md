@@ -35,6 +35,17 @@ apply first; this file adds what failed without them.
 - **Partition parallel agents by disjoint file sets**, and keep
   `CHANGELOG.md` and `PLAN.md` for the orchestrator, so merges stay
   conflict-free.
+- **Add the target folder to the session before spawning into it.** An
+  agent sent to work outside the session's folders raises a permission
+  prompt on its first call. A background agent's prompt appears in the
+  main session, and until it is answered the agent looks dead. Adding the
+  folder (desktop app: **+** → Add folder, or the directory-request tool;
+  CLI: `/add-dir`) covers the file tools and the Bash sandbox's write
+  scope together. Turning the sandbox off for a Bash command is a
+  different switch: it gives the file tools nothing. In the libstats trig
+  derivation (2026-07-19) the first agent sat about 10 minutes on its
+  opening `cd`; a second was launched, access was then granted, and both
+  ran in one directory.
 - **A worktree-isolated agent starts from the default branch**, not the
   current one. For dev-branch work, give it the main checkout with an
   explicit file list, or have it run `git checkout <dev-sha> -- <dirs>`
@@ -77,7 +88,9 @@ Resume with SendMessage, which keeps the agent's context: after a
 usage-limit kill (read what it already wrote first), or when its
 completion text reads mid-thought ("I'll wait for..."), which means it
 parked; say "you were not woken by your job; finish and report."
-Relaunch only an agent wedged on a hung tool, and stop it first.
+Relaunch only an agent wedged on a hung tool, and stop it first. An agent
+silent since its first call is waiting on a permission prompt until shown
+otherwise (§1): find the prompt, answer it, and let that agent continue.
 
 ## 5. Background processes
 
@@ -101,6 +114,21 @@ Relaunch only an agent wedged on a hung tool, and stop it first.
   The script waits for its own prerequisites and for the repo's quiet
   gate, and stamps a code hash at start and end. Read the log to check
   progress; do not poll.
+- **On macOS, hold the machine awake for the run's lifetime**: start the
+  launcher under `caffeinate -is -w <pid>` and confirm it with
+  `pmset -g assertions`. The M1 sleeps a minute after the screen locks
+  (AC `sleep 1`, `standby 0`); its libstats run of 2026-10-05 finished
+  only because another process held a sleep assertion. The Windows
+  counterpart, and the rule that a locked machine gets no git command,
+  are in [WINDOWS-TOOLCHAIN.md §6](WINDOWS-TOOLCHAIN.md#6-timing-runs-power-throttling).
+- **Replace a running launcher in three steps: kill it by pid, wait until
+  the pid is gone, then start the new one.** bash defers a TERM trap until
+  its foreground child (`sleep`, `top -l`) exits, so an EXIT trap that
+  resumes suspended processes can fire after the new launcher has stopped
+  them (libstats on the M1, 2026-11-29). `pkill -f <script>` also matches
+  the shell that runs it and kills that shell (exit 144): find the pid
+  with an anchored `pgrep -f '^/bin/zsh /path/script'`. Never edit a
+  running shell script in place; the shell reads it as it goes.
 - **Parallel oracle sweeps cap memory per worker, not only worker count.**
   One mpmath evaluation can allocate gigabytes faster than free-memory
   polling reacts; a bare `multiprocessing.Pool(6)` filled 16 GB and forced
