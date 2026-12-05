@@ -46,6 +46,15 @@ brief that spells out each mechanism and the wait recipe.
   treating it as a finding. An agent escalated a resolvability limit that
   five lines of CLT arithmetic showed impossible; the defect was its
   harness.
+- **Do not retract a defect claimed over a parameter band on one clean
+  point.** Re-check 3 to 5 points spread across the stated band, its
+  worst-case corner included, with two independent oracle forms. In the
+  corvus hunt of 2026-10-10 the orchestrator retracted an agent's
+  beta gamma-limit-band claim on one row that happened to be clean; the
+  numerical review then proved the defect real (OldCrow/corvus#54) and
+  the retraction had to be withdrawn from OldCrow/corvus#53 and
+  `PLAN.md`. When the evidence is one point, write "not reproduced at
+  row X", not "retracted".
 - **"Passed, 0 flagged" can mean exit 0.** A warn-only hook exits 0 with
   findings. Count the output lines.
 - **Take over when escalations stop converging.** At each chained
