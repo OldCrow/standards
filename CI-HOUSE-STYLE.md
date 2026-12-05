@@ -404,6 +404,16 @@ The contract settled at pylibhmm v0.10.0 and pylibstats v0.5.0
   pushing: MSVC and AppleClang supply transitive includes (`<cstring>`
   for `std::memcpy`) that libstdc++ does not, and that miss failed all
   four Linux legs of libhmm v4.4.1 at once.
+- **Brace every `if` and `else if` whose body is a gtest macro.**
+  `EXPECT_*` and `ASSERT_*` expand to `if`/`else`, and GCC's `-Wall`
+  rejects the unbraced form under `-Werror` (`-Wdangling-else`). gtest
+  silences the same warning for Clang, so AppleClang reports nothing
+  even with `-Werror=dangling-else` (checked against AppleClang 15 and
+  GCC 16, 2026-12-04), and MSVC did not flag it either: only a GCC leg
+  sees it. It cost libstats PR 147 three CI rounds (2026-09-05), the last for
+  an `else if` site a grep sweep had missed. Check locally with
+  `g++-NN -fsyntax-only -Werror=dangling-else` over the test sources,
+  not with a pattern search.
 - `gh pr checks` reports a job that hit `timeout-minutes` as `cancel`,
   not `fail`.
 - Enabling a strict configuration that has never run to completion is a
