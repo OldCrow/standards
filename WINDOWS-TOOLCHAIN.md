@@ -86,7 +86,7 @@ directories. Prefer `vswhere` over hard-coding any of them.
   | Symptom | Cause | Action |
   |---|---|---|
   | `Load key "...yubikey_ed25519.pub": invalid format`, then `Permission denied (publickey)` | The native agent is not running; it is not launched at login | Kill the MSYS agent, then launch the native one (commands below) |
-  | `agent refused operation` right after `Server accepts key`; or the first commit after an idle spell fails `signing failed: Timeout` | A PIN prompt or a touch went unanswered | Retry a few seconds later; it usually succeeds. Three failures in a row: stop, the user must answer the prompt |
+  | `agent refused operation` right after `Server accepts key`; or the first commit after an idle spell fails `signing failed: Timeout` | A PIN prompt or a touch went unanswered | Retry once a few seconds later; it usually succeeds. A second failure: stop, the user must answer the prompt |
   | A commit sits for minutes, then `signing failed: Timeout` | The pinentry is open without focus (above) | The user clicks it in the taskbar; retry |
   | Immediate `Timeout` with no prompt, a retry does not clear it, SSH refuses in the same breath | The agent or scdaemon is wedged | `gpgconf --kill gpg-agent scdaemon`, `gpgconf --launch gpg-agent`, then a `gpg --clearsign` probe before the real commit. Expect a PIN prompt afterwards |
   | `server 'gpg-agent' is older than us` beside the timeout | An update replaced the clients but not the running daemons | `gpgconf --kill all`, relaunch. If it survives that, look for `*.exe.tmp` in the GnuPG `bin` directory and reinstall Gpg4win from an elevated shell |
@@ -100,12 +100,18 @@ directories. Prefer `vswhere` over hard-coding any of them.
     there are the MSYS builds: they report success against a different
     agent, and that agent's scdaemon takes the card away from the native
     one. `ssh-add -l` from Git Bash fails whatever the real state.
-  - The signing key and the authentication key hold separate PIN state: a
-    push that works says nothing about whether a commit will sign.
-  - A timeout poisons the rest of the same command line, so a chained push
-    fails with a generic `Permission denied`. Keep commit and push in
-    separate commands, and test the exit code: the last line of a failed
-    fetch reads "and the repository exists."
+  - The agent caches one PIN and offers it to both the signing and the
+    authentication slot (seen in `gpg-agent.log` on GnuPG 2.4.4, Linux,
+    2026-12-05; not re-checked on Windows), so one PIN entry serves a commit
+    and its push. The card verifies each slot separately and each operation
+    needs its own touch: a push that works says nothing about whether a
+    commit will sign.
+  - Run each signed commit, fetch and push as its own command, unpiped, and
+    check it; that rule is in the global rules now, because it bit Linux
+    too (a piped fetch printed the key error and exited 0, 2026-12-05).
+    Here a timeout poisons the rest of the same command line, so a chained
+    push fails with a generic `Permission denied`, and the last line of a
+    failed fetch reads "and the repository exists."
   - To compare a clone with its remote without the key:
     `gh api repos/OldCrow/<repo>/commits/main --jq .sha` against
     `git rev-parse HEAD`. `gh` uses its own HTTPS token.
