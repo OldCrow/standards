@@ -206,8 +206,64 @@ the Visual Studio generator ignores the compiler it names
   unconditional.
 - `cmake-format` is the formatter of record where adopted (libhmm pre-commit
   today); repo-by-repo adoption tracked in Phase 3, not required yet.
-- Compiler minimum-version guards: fail at configure time with actionable
-  messages (libhmm/libstats pattern — keep).
+- Compiler minimum-version guards: two floors per item, checked at
+  configure time with actionable messages — below.
+
+### Compiler minimum-version guards: two floors
+
+Each dependency (OS, compiler, CMake, Python for scripts) has two floors:
+
+- the **supported floor**: what the docs state and CI builds at. An issue
+  that reproduces only below it may be closed.
+- the **enforced floor**: configure stops with `FATAL_ERROR` below it.
+
+Between the two, configure prints a `WARNING` — "it builds, but is
+unsupported" — and goes on. The supported floor follows the vendors'
+support status when a release ships; the enforced floor is the oldest
+version the code is known to compile on. One floor would force a choice
+between rejecting builds that work and promising support nobody tests.
+Decided for libstats v3.0.0 on 2026-12-12; this table is the fleet's
+single source, and each repo's README restates it and links here.
+
+| Item | Supported | Enforced | Why |
+|---|---|---|---|
+| macOS | 15 | 13 (deployment target) | Supported: the releases Apple patches (15, 26, 27 at 2026-12). A host below Darwin 24 (macOS 15) warns too. |
+| AppleClang | 16 (Xcode 16.0) | 15 (Xcode 15) | Xcode 16.0 is the oldest Xcode on a hosted runner (`macos-15`) |
+| MSVC | 19.44 (VS 2022 17.14) | 19.38 (VS 2022 17.8) | 17.14 is serviced until 2032; `windows-2022` ships it |
+| GCC | 13 | 13 | |
+| Clang, clang-cl | 17 | 17 | clang-cl reports the `Clang` ID and takes these floors |
+| CMake | 3.25 | 3.25 | `cmake_minimum_required`; Debian 12 ships 3.25 |
+| Python (scripts) | 3.11 | none | Repository scripts only; no library needs Python |
+
+The guard is one function, called once per compiler ID right after
+`project()` (libstats `libstats_check_compiler_floor()` is the reference):
+
+```cmake
+function(<proj>_check_compiler_floor name enforced enforced_note supported supported_note)
+    if(CMAKE_CXX_COMPILER_VERSION VERSION_LESS ${enforced})
+        message(FATAL_ERROR "<proj> requires ${name} ${enforced}+${enforced_note}")
+    elseif(CMAKE_CXX_COMPILER_VERSION VERSION_LESS ${supported})
+        message(WARNING "${name} ${CMAKE_CXX_COMPILER_VERSION} is below the supported "
+                        "floor (${supported}${supported_note}): it builds, but is unsupported")
+    endif()
+endfunction()
+```
+
+- Test `AppleClang` before `MATCHES "Clang"`, and key MSVC on
+  `CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"` or after the Clang branch: the
+  `MSVC` variable is true for clang-cl too.
+- macOS checks `CMAKE_OSX_DEPLOYMENT_TARGET` only when it is set
+  (`FATAL_ERROR` below 13.0, `WARNING` below 15.0) and never forces it: a
+  forced target produces linker warnings against host-built dependencies.
+  It also warns when `CMAKE_HOST_SYSTEM_VERSION` is below Darwin 24.
+- CI builds at every supported floor that a hosted image provides and
+  asserts the compiler it got ([CI house style §1](CI-HOUSE-STYLE.md)).
+- Raise a floor in one commit across the guard, the README table, CI's
+  floor legs and this table.
+
+Ships in libstats v3.0.0 and corvus's next release. Open for libhmm,
+pylibhmm, pylibstats and ewcalc, which keep single-floor guards or none
+until they adopt it.
 
 ## Known per-repo deviations (summary)
 

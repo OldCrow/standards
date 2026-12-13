@@ -24,7 +24,18 @@ silicon it draws. Rules 3 and 4 both follow from the second.
   give: native arm64/NEON silicon, MSVC-only diagnostics, the
   multi-config generator path, the clang-cl driver path
   ([WINDOWS-TOOLCHAIN.md](WINDOWS-TOOLCHAIN.md) §5). Not tier or version
-  breadth.
+  breadth — with one exception, below.
+- **A repo builds at its supported floors.** The supported floor is what
+  the README promises
+  ([CMake house style, two floors](CMAKE-HOUSE-STYLE.md#compiler-minimum-version-guards-two-floors)),
+  and a promise no job builds is untested. Where a hosted image provides
+  the floor compiler, one leg builds and tests with it on a pinned image:
+  AppleClang 16 on `macos-15` with
+  `DEVELOPER_DIR=/Applications/Xcode_16.0.app/Contents/Developer`, and
+  MSVC 19.44 on `windows-2022` (VS 2022 17.14). The floating legs stay
+  for the newest toolchain. GCC 13 and Clang 17 are versioned tools on a
+  pinned Ubuntu image (below); libstats builds both, corvus neither yet.
+  Each floor leg asserts its compiler (§4).
 - Docs-only pushes skip CI:
   `paths-ignore: ['**.md', 'docs/**', 'LICENSE']` on `push` and
   `pull_request` in real CI workflows (never on release/tag/pages ones).
@@ -59,7 +70,9 @@ silicon it draws. Rules 3 and 4 both follow from the second.
 - **Every pinned label carries its reason in a comment beside it.** The
   legitimate reasons so far: a versioned tool (above), a deliberate oldest
   baseline (ewcalc's AppImage builds on `ubuntu-22.04` for its glibc
-  floor), and no floating label existing (`ubuntu-24.04-arm`, and
+  floor), a supported-floor leg (`macos-15` for Xcode 16.0, `windows-2022`
+  for MSVC 19.44: the leg moves when the floor does), and no floating
+  label existing (`ubuntu-24.04-arm`, and
   pylibhmm's `macos-15-intel` for native x86_64 wheels until libhmm can
   be cross-built). A pin with no comment is a defect.
 - **The macOS runner image is not the macOS deployment target.**
@@ -126,6 +139,13 @@ A job that infers its own configuration from the host is not evidence.
   (corvus `CORVUS_DISABLED_TARGETS` + `CORVUS_EXPECT_TARGET`). Uncapped,
   a job silently tests whatever silicon it drew and skips the tier its
   name claims.
+- A floor leg asserts the compiler it is named for, and fails closed
+  without it: an image change that drops the toolset still builds and
+  tests green on the image's default compiler, and checks no floor. The
+  macOS leg greps `clang++ --version` for `Apple clang version 16\.`; the
+  MSVC leg greps `build/CMakeFiles/*/CMakeCXXCompiler.cmake` for
+  `set(CMAKE_CXX_COMPILER_VERSION "19.44.`. libstats verified both on
+  2026-12-12 (Apple clang 16.0.0, MSVC 19.44.35230).
 - Assert configure-time decisions the job depends on — corvus greps its
   configure log for `using system Highway` before trusting that the
   install rules were even enabled.
