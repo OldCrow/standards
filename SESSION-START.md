@@ -10,6 +10,9 @@ that its platform notes cover.
 
 The fleet is deliberately heterogeneous: an Intel Kaby Lake Mac (AVX2, no
 AVX-512), an Apple Silicon M1 (NEON), and a Zen 4 Windows box (AVX-512).
+An Intel Coffee Lake Mac (AVX2, no AVX-512) runs beside the Kaby Lake one as
+a parallel, optional machine: no release gate waits for it. The two share an
+ISA tier but not their timings, so name the machine in every result.
 A build or a benchmark carried over from the previous session's machine is
 not wrong in any way the toolchain will tell you about — it compiles, links,
 and runs. It is simply measuring or exercising the wrong thing, and a whole

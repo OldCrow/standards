@@ -441,9 +441,10 @@ expectation.
 - **When C becomes official** [OPEN, user]: no date. K then retires, or moves
   to Linux and Ivy Bridge (I) retires; that depends on which hardware still
   needs support.
-- **Owed for C** [OPEN]: add it, marked parallel/optional, to the fleet lists
-  in `SESSION-START.md`, corvus `docs/ENVIRONMENT.md` and libstats
-  `docs/CI_CD_GUIDE.md`; do not rename Kaby Lake. C's bench rows are new rows;
+- **C is in the fleet lists** [DERIVED 2026-12-22], marked parallel/optional:
+  `SESSION-START.md`, corvus `docs/ENVIRONMENT.md` and libstats
+  `docs/CI_CD_GUIDE.md`. Kaby Lake keeps its name and rows.
+- **Owed for C** [OPEN]: bench rows, from a quiet machine. They are new rows;
   K's stay current.
 - **macOS compiler floor** [OPEN, user]: "Ventura / AppleClang 15+"
   (libstats, the pylibstats ABI note) loses its only fleet verifier when
