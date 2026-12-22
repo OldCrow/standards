@@ -431,21 +431,23 @@ compiler floor still name the machines in use; this section records what
 will change them, so a session on any machine plans against the same
 expectation.
 
-- **Kaby Lake replacement: decided, machine in transit.** A 2019 16-inch
-  MacBook Pro (Coffee Lake Refresh i9, 32 GB; AVX2+FMA, no AVX-512, the
-  same ISA tier) on macOS Tahoe will take over from the 2017 Kaby Lake on
-  Ventura. It has not arrived as of 2026-12-05. It runs MacPorts, not
-  Homebrew; the dotfiles side is done and recorded in the chezmoi repo's
-  `STATUS.md` ("Package manager per machine").
-- **Owed when it arrives** [OPEN]: rename "Kaby Lake" in
-  `SESSION-START.md`, this record, corvus `docs/ENVIRONMENT.md` and
-  libstats `AGENTS.md`, as the Tahoe → Golden Gate pass did (P4); set it up
-  with `chezmoi init`, not Migration Assistant; fresh build directories;
-  re-establish the bench rows, since Kaby Lake's (corvus
-  `docs/bench-evidence/2026-09-30-kaby-quiet/`) become historical.
+- **Coffee Lake (C) joins beside Kaby Lake (K)** [DERIVED 2026-12-22, user;
+  replaces the earlier plan to retire K when C arrived]. C is a 2019 16-inch
+  MacBook Pro (i9-9880H, Coffee Lake Refresh, 32 GB; AVX2+FMA, no AVX-512, the
+  same ISA tier as K) on macOS Tahoe with MacPorts and AppleClang 21. It is
+  set up. K stays an official build machine: the current corvus, libstats and
+  libhmm updates are built on it. C is parallel and optional, so no release
+  gate waits for it. Build directories on C: `build-c-tahoe*`.
+- **When C becomes official** [OPEN, user]: no date. K then retires, or moves
+  to Linux and Ivy Bridge (I) retires; that depends on which hardware still
+  needs support.
+- **Owed for C** [OPEN]: add it, marked parallel/optional, to the fleet lists
+  in `SESSION-START.md`, corvus `docs/ENVIRONMENT.md` and libstats
+  `docs/CI_CD_GUIDE.md`; do not rename Kaby Lake. C's bench rows are new rows;
+  K's stay current.
 - **macOS compiler floor** [OPEN, user]: "Ventura / AppleClang 15+"
   (libstats, the pylibstats ABI note) loses its only fleet verifier when
-  Kaby Lake retires, and CI's `macos-13` image is already gone. Decide the
+  Kaby Lake retires or leaves macOS, and CI's `macos-13` image is already gone. Decide the
   stated floor then; what the `macos-15` CI images run is the candidate.
 - **A second Apple Silicon machine: an idea, not a plan** [ILLUSTRATIVE].
   An M2-or-later Mac Mini on the desk would add the NEON_BF16 cell, and
