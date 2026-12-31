@@ -39,6 +39,24 @@ silicon it draws. Rules 3 and 4 both follow from the second.
 - Docs-only pushes skip CI:
   `paths-ignore: ['**.md', 'docs/**', 'LICENSE']` on `push` and
   `pull_request` in real CI workflows (never on release/tag/pages ones).
+- **Lint-only changes skip the jobs that need macOS.** A `changes` job
+  classifies the diff, and those jobs carry a job-level `if:` on its
+  answer; where macOS is a leg of a matrix, the whole matrix skips.
+  Lint-only means `.pre-commit-config.yaml`, `lint-workflows.yml` and, in
+  the Python repos, the mypy pin in `pyproject.toml`: most Dependabot PRs.
+  - It fails towards building: an unknown path, a failed lookup or a
+    failed `changes` job all build, and so do `schedule` and
+    `workflow_dispatch`.
+  - **Compare a push with the last green push run, not with the previous
+    commit.** `cancel-in-progress` lets a lint-only push cancel the run
+    before it; diffed against the previous commit, it would then skip and
+    leave that code untested on `main`. The consequence: merge lint bumps
+    once `main` is green, or they build. ewcalc, whose `changes` job
+    predates this rule and compares with the previous push, skips on pull
+    requests only.
+  - Use a job-level `if:`, never `paths-ignore`, for these files: the
+    `precommit` job must still run, and a skipped job satisfies a required
+    check where a workflow that never starts leaves it pending.
 - Every workflow sets `concurrency: { group: ..., cancel-in-progress: true }`
   and `permissions: contents: read`; every job sets `timeout-minutes`.
 
@@ -83,6 +101,30 @@ silicon it draws. Rules 3 and 4 both follow from the second.
 - Dependabot does not update `runs-on` labels. Review the pinned ones
   when GitHub announces an image retirement, which it does about a month
   ahead on the GitHub changelog.
+
+### When hosted macOS runners are short
+
+GitHub cancels a hosted job that gets no runner within about 15 minutes.
+Its arm64 macOS pool ran short from 2026-11: 45% of our macOS jobs ended
+that way from 2026-12-28 to 12-30. GitHub expects recovery over
+January and February 2027
+([staff reply](https://github.com/orgs/community/discussions/211885)).
+
+- **Recognize the signature**: the job is `cancelled` with no steps and no
+  runner, the run is `failure`, and the annotation reads "not acquired by
+  Runner of type hosted". It says nothing about the code. A job cancelled
+  within seconds was superseded by a newer push.
+- **Re-run it; do not change its label.** `macos-15` and `macos-latest`
+  fail alike. A waiting job tends to get a runner at about 0, 5 or 10
+  minutes, so do not cancel it early.
+- **Retry automatically with `retry-unacquired.yml`** [pilot in libstats,
+  2026-12-31; not yet seen to retry a real run]. It re-runs a run only
+  when every failed job has the signature, at most three times, and only
+  the newest run of a concurrency group: re-running an older one cancels
+  the newer. Copy it to another repo once the pilot has worked; remove it
+  when the pool recovers.
+- **No self-hosted runner on a public repo.** A pull request could run
+  its code on the machine.
 
 ## 2. Never `--parallel` unbounded
 
@@ -339,12 +381,18 @@ resurrecting the old prefix.
 - Sanitizers (ASan+UBSan together, one Debug job) — not separate runners.
   Turn tools and examples off in that job; only `ctest` output counts, so
   instrumenting them buys nothing but compile time.
-- A **weekly canary**: `schedule:` cron (Monday, minutes staggered across
+- A **weekly canary**: `schedule:` cron (Saturday, minutes staggered across
   repos), so runner-image and toolchain drift surfaces without waiting
   for a push. Publish and packaging steps stay gated on tag refs, so
   scheduled runs build and test only. Check job-level `if:` conditions
   actually admit `github.event_name == 'schedule'` — otherwise the canary
   silently no-ops.
+  - Saturday, because macOS runners are least contended then: from
+    2026-11-09 to 12-30 none of 17 Saturday macOS jobs went without a
+    runner. GitHub starts scheduled runs hours late (7 to 17 in
+    2026-12), so the day matters and the hour does not: Monday 03:00 UTC
+    crons ran at the weekday peak, and on 2026-12-28 11 of 12 arm64
+    canary jobs got no runner.
   - Weekly, not monthly, because Dependabot opens PRs weekly and a
     monthly baseline cannot say which side broke. The incident
     (2026-11): the ubuntu-26.04 roll failed libstats's coverage and TSan
